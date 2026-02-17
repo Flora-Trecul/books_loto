@@ -110,8 +110,8 @@ with col2:
 
     st.link_button('Voir le challenge sur Booknode', 'https://forum.booknode.com/viewtopic.php?t=319334', width='stretch')
 
-st.markdown("#### Remplissez les fichiers 'my_books.txt' et 'to_read_books.txt' dans le dossier src/data.", text_alignment="center")
-st.markdown("#### Puis relancez le streamlit pour trouver la ou les meilleure(s) grille(s) associée(s) à vos livres !", text_alignment="center")
+st.markdown("#### Filtrez votre PAL par lettre, trouvez les meilleures grilles pour vos lectures", text_alignment="center")
+st.markdown("#### et obtenez des suggestions de lecture pour compléter votre meilleure grille !", text_alignment="center")
 
 st.divider()
 
@@ -156,9 +156,10 @@ col1, col2, col3 = st.columns(3)
 
 current_month = list(MONTHS_LETTERS.keys())[(datetime.now().month - 1)]
 current_month_letters = MONTHS_LETTERS[current_month]
+displayed_letters = ' | '.join(current_month_letters)
 
 with col1:
-    st.badge(f'Lettres de {current_month} : {current_month_letters[0]} & {current_month_letters[1]}', color = 'blue')
+    st.badge(f'Lettres de {current_month} : {displayed_letters}', color = 'blue')
 with col2:
     button = st.button('Trouver la meilleure grille pour mes lectures', width = 'stretch')
 

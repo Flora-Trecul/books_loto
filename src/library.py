@@ -1,4 +1,5 @@
 from .values import MONTHS_LETTERS, LETTERS_VALUES, DIFFICULTY_COEFFS
+import unicodedata
 
 def replace_empty_data(text):
     if text == '':
@@ -16,7 +17,7 @@ def check_special_cases(title, first_name, last_name):
         title = title.capitalize()
     elif 'tome' in title:
         title = [title, 'X']
-    
+        
     if (first_name == 'X') != (last_name == 'X'):
         first_name = last_name = [first_name, last_name]
     
@@ -40,20 +41,27 @@ def clean_text(text):
     return text
 
 
+def normalize_accented_letters(text):
+    if not text:
+        return ''
+    
+    normalized_text = unicodedata.normalize('NFD', text)
+    return "".join(c for c in normalized_text if unicodedata.category(c) != 'Mn')
+
+
 def get_initials(title_final, first_name_final, last_name_final):
     
     def initial(element):
         if isinstance(element, list):
-            return [string[:1] for string in element]
+            return [normalize_accented_letters(string[:1]) for string in element]
         else:
-            return element[:1]
+            return normalize_accented_letters(element[:1])
 
     return initial(title_final), initial(first_name_final), initial(last_name_final)
 
 
 def check_bonus(title_initial, first_name_initial, last_name_initial):
-    title_initials_list = title_initial if isinstance(title_initial, list) else [title_initial]
-    all_initials = title_initials_list + [first_name_initial, last_name_initial]
+    all_initials = list(title_initial) + list(first_name_initial) + list(last_name_initial)
     
     bonus = max([all_initials.count(lettre) for lettre in all_initials])
 
@@ -144,7 +152,7 @@ def display_library_scores(library):
         if book['bonus'] == 2:
             bonus_2_3 = ' || x 2'
         elif book['bonus'] == 3:
-            bonus_2_3 = ' || x 2'
+            bonus_2_3 = ' || x 3'
         
         if book['bonus_mois']:
             for letter, value in book['bonus_mois'].items():
